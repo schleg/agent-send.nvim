@@ -183,3 +183,7 @@ VIMRUNTIME=$(nvim --clean --headless +'lua io.write(vim.env.VIMRUNTIME)' +qa) \
 - Selections are always whole lines, including in charwise visual mode.
 - With `focus = true` in Rex, an agent in another session (`scope = "all"`) is also shown in the Rex app, if exactly one app is attached to Neovim's session. This needs the app's Remote Control setting (Settings > General). If it's off, you get one warning, and the block still gets focus inside its session.
 - Each tmux, Rex or `ps` command may take at most 5 seconds. A command that hangs is stopped, and the send fails with an error instead of freezing Neovim.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
