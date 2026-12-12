@@ -27,6 +27,7 @@ clipboard.
 | `lua/agent-send/backends/{tmux,rex}.lua` | The built-in backends |
 | `tests/run.lua` | Unit tests; `vim.system` replaced by canned replies |
 | `tests/live/` | Live tests in real tmux and Rex, with fake agents |
+| `doc/agent-send.txt` | `:help agent-send`: the README as a help file, plus the Lua API |
 
 ## Commands
 
@@ -67,9 +68,12 @@ tests/live/run.sh            # or: tests/live/run.sh tmux | rex
   (`---@type agent_send.Backend` then `return { ... }`). LuaLS reports a
   missing interface function only on a literal, not on a table filled in later.
 - **Options:** every new option gets a type in `agent_send.Config` and
-  `agent_send.Options`, a default, a check in `validate()`, and a line in the
-  README's options block. A list option must replace the default list in
-  `config.set()`; `vim.tbl_deep_extend` merges lists by index.
+  `agent_send.Options`, a default, a check in `validate()`, a line in the
+  README's options block, and an entry in `doc/agent-send.txt`. A list option
+  must replace the default list in `config.set()`; `vim.tbl_deep_extend` merges
+  lists by index.
+- **Docs:** keep the README and `doc/agent-send.txt` in step. A change to one
+  changes the other.
 - **Tests:** every behavior change gets a unit test. Check that a new test
   fails when you break the code it covers. Change `tests/live/` when the change
   touches what a real terminal sees.
