@@ -51,6 +51,8 @@ To work on the plugin, point lazy.nvim at your clone instead: `dir = "~/src/agen
 
 After each send, a message names the pane, for example `Sent to claude (%3)`.
 
+The same reference is in Neovim's help: `:help agent-send`.
+
 ## Demo
 
 Claude Code runs on the left and Neovim on the right, in Rex. The bar at the top of Neovim names each step.
