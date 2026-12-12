@@ -51,6 +51,58 @@ To work on the plugin, point lazy.nvim at your clone instead: `dir = "~/src/agen
 
 After each send, a message names the pane, for example `Sent to claude (%3)`.
 
+## Demo
+
+Claude Code runs on the left and Neovim on the right, in Rex. The bar at the top of Neovim names each step.
+
+**`<leader>as`** pastes the current line, with the file path and the line number.
+
+![Paste the current line](docs/demo/01-paste-current-line.gif)
+
+**`<leader>as` in visual mode** pastes the selected lines. Claude Code shows a long paste collapsed.
+
+![Paste the selected lines](docs/demo/02-paste-selected-lines.gif)
+
+**`<leader>af`** pastes a file mention. In visual mode it adds the line range: `@src/invoice.lua#L9-16`.
+
+![Paste a file mention](docs/demo/03-file-mention.gif)
+
+**`<leader>ad`** pastes the lines and the LSP diagnostics on them.
+
+![Paste lines with their diagnostics](docs/demo/04-lines-with-lsp-diagnostics.gif)
+
+**`<leader>aa`**: type a question in Neovim. It goes in with the lines, and Enter submits the whole prompt.
+
+![Ask a question from Neovim](docs/demo/05-ask-a-question-from-neovim.gif)
+
+**`<leader>ap`**: choose a built-in prompt. It's sent around the selection and submitted.
+
+![Choose a built-in prompt](docs/demo/06-built-in-prompts.gif)
+
+**The `format` option**, set to send only `@file#L9-16`. Claude Code reads the file itself.
+
+![Send only a file reference](docs/demo/07-file-reference-only-option.gif)
+
+**`:AgentTarget!`** lists the panes in every session, agents starred. Cancelling the picker sends nothing. **`:AgentReset`** forgets the agent pane.
+
+![AgentTarget! and AgentReset](docs/demo/08-agenttarget-and-agentreset.gif)
+
+**`backend = "clipboard"`** copies the text to the clipboard. It's also the fallback outside tmux and Rex.
+
+![The clipboard backend](docs/demo/09-clipboard-backend.gif)
+
+**`register_backend()`** adds a custom backend, here a Neovim buffer. The `agents` option adds `my-agent`, so the plugin finds the pane without the picker.
+
+![A custom backend and agent](docs/demo/10-custom-backend-and-agent.gif)
+
+**`setup()`** raises an error for a badly typed option.
+
+![setup() rejects a bad option](docs/demo/11-setup-rejects-bad-option.gif)
+
+**When the agent quits**, the next send doesn't type into the shell left behind. It finds no agent and shows the picker.
+
+![No agent after claude quits](docs/demo/12-quit-claude-and-no-agent-fallback.gif)
+
 ## Finding the agent pane
 
 The terminal is detected from the environment, in this order:
