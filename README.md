@@ -9,7 +9,7 @@ src/billing/invoice.ts (lines 42-58):
 ```
 ````
 
-The text goes in as a **bracketed paste**, so newlines don't submit the prompt. It lands in the agent's input box, and you type your question after it. Or use `:AgentAsk` to type the question in Neovim and send everything at once.
+The plugin sends the text as a **bracketed paste**, so newlines do not submit the prompt. The text appears in the agent's input box. Then you type your question after it. To type the question in Neovim instead, use `:AgentAsk`. It sends the question with the lines and presses Enter.
 
 ## Install
 
@@ -31,23 +31,23 @@ vim.pack.add({ "https://github.com/schleg/agent-send.nvim" })
 require("agent-send").setup()
 ```
 
-To work on the plugin, point lazy.nvim at your clone instead: `dir = "~/src/agent-send.nvim"` in place of `"schleg/agent-send.nvim"`.
+To work on the plugin, make lazy.nvim use your clone. Put `dir = "~/src/agent-send.nvim"` in place of `"schleg/agent-send.nvim"`.
 
 ## Use
 
 | Keys (default) | Command | What it does |
 |---|---|---|
 | `<leader>as` (visual) | `:'<,'>AgentSend` | Paste the selection into the agent's prompt |
-| `<leader>as` (normal) | `:AgentSend` | Same, current line |
+| `<leader>as` (normal) | `:AgentSend` | Paste the current line |
 | | `:'<,'>AgentSend!` | Paste and press Enter |
-| `<leader>aa` (visual/normal) | `:AgentAsk` | Type a question; it's sent with the selection and submitted |
+| `<leader>aa` (visual/normal) | `:AgentAsk` | Type a question. Send it with the selection and press Enter |
 | `<leader>ad` (visual/normal) | `:AgentDiagnostics` | Paste the selection and the diagnostics on those lines (`!` presses Enter) |
-| `<leader>ap` (visual/normal) | `:AgentPrompt [name]` | Send the selection inside a prompt; without a name, choose one ([Prompts](#prompts)) |
+| `<leader>ap` (visual/normal) | `:AgentPrompt [name]` | Send the selection inside a prompt. Without a name, choose the prompt in a picker ([Prompts](#prompts)) |
 | `<leader>af` (normal) | `:AgentFile` | Paste the current file's path as a mention: `@src/a.py` |
-| `<leader>af` (visual) | `:'<,'>AgentFile` | Same, with the line numbers: `@src/a.py#L3-9` |
-| `<leader>at` | `:AgentTarget` | Choose which pane is the agent |
-| | `:AgentTarget!` | Same, from all sessions, whatever `scope` is |
-| | `:AgentReset` | Forget the agent pane; the next send looks for it again |
+| `<leader>af` (visual) | `:'<,'>AgentFile` | Paste the path with the line numbers: `@src/a.py#L3-9` |
+| `<leader>at` | `:AgentTarget` | Choose the agent pane in a picker |
+| | `:AgentTarget!` | Choose from the panes of all sessions, whatever `scope` is |
+| | `:AgentReset` | Forget the agent pane. The next send searches for the agent pane again |
 
 After each send, a message names the pane, for example `Sent to claude (%3)`.
 
@@ -61,7 +61,7 @@ Claude Code runs on the left and Neovim on the right, in Rex. The bar at the top
 
 ![Paste the current line](docs/demo/01-paste-current-line.gif)
 
-**`<leader>as` in visual mode** pastes the selected lines. Claude Code shows a long paste collapsed.
+**`<leader>as` in visual mode** pastes the selected lines. Claude Code shows a long paste as one short line.
 
 ![Paste the selected lines](docs/demo/02-paste-selected-lines.gif)
 
@@ -73,23 +73,23 @@ Claude Code runs on the left and Neovim on the right, in Rex. The bar at the top
 
 ![Paste lines with their diagnostics](docs/demo/04-lines-with-lsp-diagnostics.gif)
 
-**`<leader>aa`**: type a question in Neovim. It goes in with the lines, and Enter submits the whole prompt.
+**`<leader>aa`**: type a question in Neovim. The plugin sends it with the lines and presses Enter, which submits the whole prompt.
 
 ![Ask a question from Neovim](docs/demo/05-ask-a-question-from-neovim.gif)
 
-**`<leader>ap`**: choose a built-in prompt. It's sent around the selection and submitted.
+**`<leader>ap`**: choose a built-in prompt. The plugin sends it around the selection and presses Enter.
 
 ![Choose a built-in prompt](docs/demo/06-built-in-prompts.gif)
 
-**The `format` option**, set to send only `@file#L9-16`. Claude Code reads the file itself.
+**The `format` option** here sends only `@file#L9-16`. Claude Code reads the file itself.
 
 ![Send only a file reference](docs/demo/07-file-reference-only-option.gif)
 
-**`:AgentTarget!`** lists the panes in every session, agents starred. Cancelling the picker sends nothing. **`:AgentReset`** forgets the agent pane.
+**`:AgentTarget!`** shows the panes of every session in a picker, and each agent pane has a star. If you cancel the picker, the plugin sends nothing. **`:AgentReset`** forgets the agent pane.
 
 ![AgentTarget! and AgentReset](docs/demo/08-agenttarget-and-agentreset.gif)
 
-**`backend = "clipboard"`** copies the text to the clipboard. It's also the fallback outside tmux and Rex.
+**`backend = "clipboard"`** copies the text to the clipboard. The plugin also uses the clipboard outside tmux and Rex.
 
 ![The clipboard backend](docs/demo/09-clipboard-backend.gif)
 
@@ -101,28 +101,30 @@ Claude Code runs on the left and Neovim on the right, in Rex. The bar at the top
 
 ![setup() rejects a bad option](docs/demo/11-setup-rejects-bad-option.gif)
 
-**When the agent quits**, the next send doesn't type into the shell left behind. It finds no agent and shows the picker.
+**When the agent stops**, the next send does not type into the shell that remains. The plugin finds no agent and shows the picker.
 
 ![No agent after claude quits](docs/demo/12-quit-claude-and-no-agent-fallback.gif)
 
 ## Finding the agent pane
 
-The terminal is detected from the environment, in this order:
+The plugin uses the environment to find the terminal. It checks in this order:
 
-1. Backends added with `register_backend()` (see [Custom backends](#custom-backends)), in the order they were added.
+1. Backends that you add with `register_backend()` (see [Custom backends](#custom-backends)), in the order that you add them.
 2. **tmux** (`$TMUX`). It works in any terminal app.
 3. **Rex** (`$REX_BLOCK`).
-4. Otherwise the text is copied to the clipboard.
+4. If the plugin finds none of these, it copies the text to the clipboard.
 
-The `scope` option sets which panes are searched: Neovim's window, its session (the default), or all sessions.
+The `scope` option sets which panes the plugin searches: Neovim's window, its session (the default), or all sessions.
 
-The plugin looks for a pane running one of the programs in [`lua/agent-send/agents.lua`](lua/agent-send/agents.lua). A program name must equal a list entry exactly, so `pi` doesn't match `pip`. The plugin reads program names from the terminal (tmux, Rex) and from `ps`. With `ps` it also finds agents that run as a `node` or `bun` script, and Claude Code, whose process name is its version number. Pane titles aren't used, so an agent in a remote pane (over ssh) needs the picker.
+The plugin searches for a pane that runs one of the programs in [`lua/agent-send/agents.lua`](lua/agent-send/agents.lua). A program name must equal a list entry exactly, so `pi` does not match `pip`. The plugin reads program names from the terminal (tmux, Rex) and from `ps`. With `ps`, it also finds agents that run as a `node` or `bun` script. It also finds Claude Code, whose process name is its version number. The plugin does not use pane titles. For an agent in a remote pane (over ssh), you must use the picker.
 
-If exactly one pane matches, the plugin uses it. Otherwise you get a picker with agents starred. The choice is remembered for the session. If that pane goes away, you get the picker again. With Rex, the plugin also checks that the remembered block still runs the same program. If the agent exited and left a shell, it looks for the agent again.
+If exactly one pane matches, the plugin uses it. If not, the plugin shows a picker, and each agent pane has a star. The plugin remembers your choice for the session. If that pane closes, the plugin shows the picker again. With Rex, the plugin also checks that the remembered pane still runs the same program. If the agent stops and a shell remains, the plugin searches for the agent again.
 
 ## File paths
 
-The path in each send is written for the agent that receives it. tmux and Rex report the agent's working directory. If the file is inside that directory, the path is relative to it, so an agent started in a subfolder still finds the file. If the file is outside it, for example for an agent in another project that you chose with `:AgentTarget!`, the path is absolute. When the directory isn't known (a pinned `target`, the clipboard, a custom backend without `cwd`), the path is relative to the git root. Set `relative_to = "git"` or `"cwd"` to always use one of those.
+The plugin writes the path in each send for the agent that receives it. tmux and Rex report the agent's working directory. If the file is inside that directory, the path is relative to it. Thus an agent that started in a subfolder still finds the file. If the file is outside that directory, the path is absolute. An example is an agent in another project that you chose with `:AgentTarget!`.
+
+Sometimes the plugin does not know the directory: with a pinned `target`, with the clipboard, or with a custom backend that has no `cwd`. Then the path is relative to the git root. To always use the git root or Neovim's cwd, set `relative_to = "git"` or `"cwd"`.
 
 ## Prompts
 
@@ -138,30 +140,30 @@ prompts = {
 
 | Placeholder | Becomes |
 |---|---|
-| `{context}` | The lines as `:AgentSend` sends them (path, range, code); `format` applies |
+| `{context}` | The lines as `:AgentSend` sends them (path, range, code). The `format` option applies |
 | `{file}` | The file's path ([File paths](#file-paths)) |
 | `{lines}` | `line 3` or `lines 3-9` |
 | `{code}` | The lines, with no fence |
 | `{filetype}` | The buffer's filetype |
 | `{diagnostics}` | One `- line N: SEVERITY: message` item per diagnostic |
 
-Any other `{word}` stays as it is. `diagnostics = true` adds the diagnostics on the lines to `{context}`, and the prompt isn't sent if there are none. `submit = false` pastes without pressing Enter. `text` can also be a function that gets `ctx` (see [Custom format](#custom-format)) and returns the text.
+Any other `{word}` stays as it is. `diagnostics = true` adds the diagnostics on the lines to `{context}`. If there are none, the plugin does not send the prompt. `submit = false` pastes without pressing Enter. `text` can also be a function that gets `ctx` (see [Custom format](#custom-format)) and returns the text.
 
 ## Options
 
 ```lua
 require("agent-send").setup({
-  backend = nil,          -- backend name, e.g. "tmux" | "rex" | "clipboard"; nil = detect
+  backend = nil,          -- backend name, e.g. "tmux" | "rex" | "clipboard". nil = detect
   target = nil,           -- pin a pane id, e.g. "%3" (tmux) or "block:01a2..." (rex)
   scope = "session",      -- panes to search: "window" | "session" | "all"
-  agents = nil,           -- program names; nil = lua/agent-send/agents.lua (a list replaces it)
+  agents = nil,           -- program names. nil = lua/agent-send/agents.lua (a list replaces it)
   relative_to = "agent",  -- paths for the agent's directory ("agent"), the git root ("git"), or Neovim's cwd ("cwd")
   submit = false,         -- AgentSend and AgentDiagnostics press Enter too
   submit_delay_ms = 150,  -- pause between paste and Enter
-  focus = false,          -- jump to the agent pane after sending (Rex: see Notes)
+  focus = false,          -- move the focus to the agent pane after each send (Rex: see Notes)
   format = nil,           -- function(ctx) -> string, see below
-  file_prefix = "@",      -- before :AgentFile's path; "@" is a file mention in Claude Code, "" for none
-  prompts = nil,          -- for :AgentPrompt; nil = lua/agent-send/prompts.lua (a list replaces it)
+  file_prefix = "@",      -- before :AgentFile's path. "@" is a file mention in Claude Code. "" for none
+  prompts = nil,          -- for :AgentPrompt. nil = lua/agent-send/prompts.lua (a list replaces it)
   keymaps = {             -- set any to false to skip that mapping
     send = "<leader>as", ask = "<leader>aa", diagnostics = "<leader>ad",
     prompt = "<leader>ap", file = "<leader>af", target = "<leader>at",
@@ -171,7 +173,7 @@ require("agent-send").setup({
 
 `setup()` raises an error for an unknown or badly typed option.
 
-To add an agent and keep the built-in ones:
+To add an agent and keep the built-in agents:
 
 ```lua
 agents = vim.list_extend(vim.deepcopy(require("agent-send.agents")), { "my-agent" }),
@@ -179,7 +181,7 @@ agents = vim.list_extend(vim.deepcopy(require("agent-send.agents")), { "my-agent
 
 ### Custom format
 
-`ctx` has `path`, `abs_path`, `start_line`, `end_line`, `filetype`, `code`, and for `:AgentDiagnostics` also `diagnostics` (a list of `{ line, severity, message, source }`). For example, to send only an `@file#L10-20` reference and let Claude Code read the file itself:
+`ctx` has `path`, `abs_path`, `start_line`, `end_line`, `filetype` and `code`. For `:AgentDiagnostics`, it also has `diagnostics`, a list of `{ line, severity, message, source }`. For example, to send only an `@file#L10-20` reference and let Claude Code read the file itself:
 
 ```lua
 format = function(ctx)
@@ -200,36 +202,44 @@ require("agent-send").register_backend("my-term", {
   panes = function(scope)
     return { { id = "7", label = "pane 7  claude", names = { "claude" } } }
   end,
-  -- paste text so that newlines don't submit; return an error message or nil
+  -- paste text so that newlines do not submit. Return an error message or nil.
   send = function(id, text) end,
-  -- press Enter; return an error message or nil
+  -- press Enter. Return an error message or nil.
   enter = function(id) end,
   -- optional: move focus to the pane
   focus = function(id) end,
-  -- (panes may also set cwd, the agent's directory; see File paths)
+  -- (panes may also set cwd, the agent's directory. See File paths.)
   -- optional: pid of the pane's foreground program, so the plugin notices
   -- when the agent exits and finds it again
   foreground = function(id) end,
 })
 ```
 
-`register_backend()` raises an error if a required function is missing. The full interface is the `agent_send.Backend` type in [`lua/agent-send/backends/init.lua`](lua/agent-send/backends/init.lua). For program names, a backend can use [`require("agent-send.processes")`](lua/agent-send/processes.lua): `list()` returns every process from `ps` with its terminal device and names, and `program_names(args)` reads the names from one command line. To run commands with the plugin's 5-second time limit, use `require("agent-send.system").run(cmd, stdin)`.
+`register_backend()` raises an error if a required function is missing. The full interface is the `agent_send.Backend` type in [`lua/agent-send/backends/init.lua`](lua/agent-send/backends/init.lua). To get program names, a backend can use [`require("agent-send.processes")`](lua/agent-send/processes.lua). Its `list()` returns every process from `ps`, with its terminal device and names. Its `program_names(args)` reads the names from one command line. To run commands with the plugin's 5-second time limit, use `require("agent-send.system").run(cmd, stdin)`.
 
 ## Development
 
-Run the tests (they don't need tmux or Rex):
+Run the unit tests. They do not need tmux or Rex:
 
 ```sh
 nvim --headless -u NONE -l tests/run.lua
 ```
 
-The live tests use real tmux panes and Rex blocks, with fake agents that record what they receive. They check agent detection, every scope, `:AgentTarget!` across sessions, paths relative to the agent's directory (absolute outside it), `:AgentFile` ranges, `:AgentPrompt`, and that nothing is typed into a shell after the agent exits. They take about 15 seconds:
+The live tests use real tmux and Rex panes, with fake agents that record what they receive. They take about 15 seconds. They check:
+
+- agent detection and every scope
+- `:AgentTarget!` across sessions
+- paths relative to the agent's directory, and absolute paths outside it
+- `:AgentFile` ranges and `:AgentPrompt`
+- that the plugin types nothing into a shell after the agent stops
+
+Run them:
 
 ```sh
 tests/live/run.sh          # or: tests/live/run.sh tmux | rex
 ```
 
-They need tmux and/or Rex, and the Rex part must run inside a Rex block. The script makes a tmux server on its own socket, two Rex sessions that the app doesn't show, and a temp directory, and it removes all of them when it exits.
+They need tmux, Rex or both. The Rex part must run inside a Rex pane. The script makes a tmux server on its own socket, two Rex sessions that the app does not show, and a temp directory. It removes all of them when it exits.
 
 `.luarc.json` configures [lua-language-server](https://luals.github.io) with Neovim's API types. Your editor uses it automatically. To check from the shell:
 
@@ -238,14 +248,14 @@ VIMRUNTIME=$(nvim --clean --headless +'lua io.write(vim.env.VIMRUNTIME)' +qa) \
   lua-language-server --check=. --checklevel=Information
 ```
 
-`VIMRUNTIME` must be set: without it the types don't load and every `vim` reference is reported as an undefined global. Neovim sets it for the language servers it starts.
+You must set `VIMRUNTIME`. Without it, the types do not load, and lua-language-server reports every `vim` reference as an undefined global. Neovim sets it for the language servers it starts.
 
 ## Notes
 
-- In Claude Code, a long paste shows up collapsed as `[Pasted text #1 +N lines]`. The full text is still sent.
+- Claude Code shows a long paste as `[Pasted text #1 +N lines]`. Claude Code still gets the full text.
 - Selections are always whole lines, including in charwise visual mode.
-- With `focus = true` in Rex, an agent in another session (`scope = "all"`) is also shown in the Rex app, if exactly one app is attached to Neovim's session. This needs the app's Remote Control setting (Settings > General). If it's off, you get one warning, and the block still gets focus inside its session.
-- Each tmux, Rex or `ps` command may take at most 5 seconds. A command that hangs is stopped, and the send fails with an error instead of freezing Neovim.
+- With `focus = true` in Rex, the plugin can also show the agent in the Rex app. This applies to an agent in another session (`scope = "all"`). It needs exactly one app attached to Neovim's session. It also needs the app's Remote Control setting (Settings > General). If that setting is off, you get one warning. The agent pane still gets the focus inside its session.
+- Each tmux, Rex or `ps` command may take at most 5 seconds. If a command hangs, the plugin stops it. Then the send fails with an error, and Neovim does not freeze.
 
 ## License
 
