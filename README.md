@@ -13,16 +13,25 @@ The text goes in as a **bracketed paste**, so newlines don't submit the prompt. 
 
 ## Install
 
-Requires Neovim 0.11+. Put the folder somewhere (e.g. `~/code/agent-send.nvim`) and with lazy.nvim:
+Requires Neovim 0.11+.
+
+With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
-  dir = "~/code/agent-send.nvim",
+  "schleg/agent-send.nvim",
   opts = {},   -- calls require("agent-send").setup({})
 }
 ```
 
-Or, with no plugin manager: `vim.opt.rtp:append("~/code/agent-send.nvim")` then `require("agent-send").setup()`.
+With Neovim's built-in plugin manager (Neovim 0.12+):
+
+```lua
+vim.pack.add({ "https://github.com/schleg/agent-send.nvim" })
+require("agent-send").setup()
+```
+
+To work on the plugin, point lazy.nvim at your clone instead: `dir = "~/src/agent-send.nvim"` in place of `"schleg/agent-send.nvim"`.
 
 ## Use
 
